@@ -1,0 +1,99 @@
+# Job Tracker API
+
+A small REST API to track job applications: company, job title, location,
+status, applied date, deadline, notes and contact.
+
+This is a learning project by Bernard Turikumana, built with AI assistance.
+The goal is to practise clean Java backend development and to be able to
+explain every layer in an interview. All data in examples is fictional.
+
+## Tech stack
+
+- Java 21, Spring Boot 3.4 (Web, Data JPA, Validation)
+- PostgreSQL 16
+- Maven, Docker Compose
+- JUnit 5, Mockito, MockMvc
+- OpenAPI / Swagger UI (springdoc)
+
+## Architecture
+
+```
+controller  ->  service  ->  repository  ->  PostgreSQL
+   DTOs          business      Spring Data JPA
+  validation     rules
+```
+
+- `controller` – HTTP endpoints, request validation, status codes
+- `service` – business rules (for example: deadline must not be before applied date)
+- `repository` – database access with Spring Data JPA
+- `model` – JPA entity and status enum
+- `dto` – request/response records, so the entity is never exposed directly
+- `exception` – one global error format for 400 and 404 responses
+
+## How to run
+
+Requirements: Java 21, Maven, Docker.
+
+```bash
+docker compose up -d        # start PostgreSQL
+mvn spring-boot:run         # start the API on http://localhost:8080
+```
+
+Swagger UI: http://localhost:8080/swagger-ui.html
+
+Run tests:
+
+```bash
+mvn test
+```
+
+## API examples
+
+Create an application:
+
+```bash
+curl -X POST http://localhost:8080/api/applications \
+  -H "Content-Type: application/json" \
+  -d '{
+    "company": "Example GmbH",
+    "title": "Java Developer",
+    "location": "Hannover",
+    "status": "APPLIED",
+    "appliedDate": "2026-12-21",
+    "deadline": "2027-01-15",
+    "notes": "Example data only",
+    "contact": "recruiting@example.com"
+  }'
+```
+
+List applications, optionally filtered by status
+(`SAVED`, `APPLIED`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`):
+
+```bash
+curl "http://localhost:8080/api/applications?status=APPLIED"
+curl http://localhost:8080/api/applications/1
+curl -X DELETE http://localhost:8080/api/applications/1
+```
+
+Update with `PUT /api/applications/{id}` using the same JSON body as create.
+
+## Learning notes
+
+- Why DTO records? The API contract stays stable even if the database entity changes.
+- Why a service layer? Business rules belong in one place, not in the controller.
+- Why `@Transactional(readOnly = true)` on reads? It tells JPA no changes will happen.
+- Validation happens twice on purpose: annotations for field format,
+  service checks for rules that compare two fields.
+- Tests: service tests mock the repository; controller tests use MockMvc
+  and mock the service, so no database is needed to run them.
+
+## Next steps
+
+- Pagination and search by company
+- Authentication with Spring Security
+- Flyway database migrations instead of `ddl-auto: update`
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `mvn test` with Java 21
+on every push to `main` and on pull requests.

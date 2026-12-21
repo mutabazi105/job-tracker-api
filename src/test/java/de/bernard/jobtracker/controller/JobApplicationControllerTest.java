@@ -1,0 +1,71 @@
+package de.bernard.jobtracker.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import de.bernard.jobtracker.dto.JobApplicationResponse;
+import de.bernard.jobtracker.exception.GlobalExceptionHandler;
+import de.bernard.jobtracker.model.ApplicationStatus;
+import de.bernard.jobtracker.service.JobApplicationService;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(JobApplicationController.class)
+@Import(GlobalExceptionHandler.class)
+class JobApplicationControllerTest {
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @MockitoBean
+    JobApplicationService service;
+
+    private JobApplicationResponse sample() {
+        return new JobApplicationResponse(1L, "Example GmbH", "Java Developer", "Hannover",
+                ApplicationStatus.APPLIED, LocalDate.of(2026, 12, 21), null,
+                null, null, Instant.now(), Instant.now());
+    }
+
+    @Test
+    void createReturns201() throws Exception {
+        when(service.create(any())).thenReturn(sample());
+        mockMvc.perform(post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"company":"Example GmbH","title":"Java Developer",
+                                 "location":"Hannover","status":"APPLIED",
+                                 "appliedDate":"2026-12-21"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.company").value("Example GmbH"));
+    }
+
+    @Test
+    void createWithBlankCompanyReturns400() throws Exception {
+        mockMvc.perform(post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"company":"","title":"Java Developer","status":"APPLIED"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.company").exists());
+    }
+
+    @Test
+    void findAllReturnsList() throws Exception {
+        when(service.findAll(null)).thenReturn(List.of(sample()));
+        mockMvc.perform(get("/api/applications"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("APPLIED"));
+    }
+}
