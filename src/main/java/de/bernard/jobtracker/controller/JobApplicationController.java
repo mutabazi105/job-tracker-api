@@ -27,8 +27,9 @@ public class JobApplicationController {
     }
 
     @GetMapping
-    List<JobApplicationResponse> findAll(@RequestParam(required = false) ApplicationStatus status) {
-        return service.findAll(status);
+    List<JobApplicationResponse> findAll(@RequestParam(required = false) ApplicationStatus status,
+                                         @RequestParam(required = false) String company) {
+        return service.findAll(status, company);
     }
 
     @GetMapping("/{id}")

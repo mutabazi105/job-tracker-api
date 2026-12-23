@@ -67,10 +67,13 @@ curl -X POST http://localhost:8080/api/applications \
 ```
 
 List applications, optionally filtered by status
-(`SAVED`, `APPLIED`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`):
+(`SAVED`, `APPLIED`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`)
+and/or searched by company name (case-insensitive, partial match):
 
 ```bash
 curl "http://localhost:8080/api/applications?status=APPLIED"
+curl "http://localhost:8080/api/applications?company=example"
+curl "http://localhost:8080/api/applications?status=APPLIED&company=example"
 curl http://localhost:8080/api/applications/1
 curl -X DELETE http://localhost:8080/api/applications/1
 ```
@@ -86,10 +89,13 @@ Update with `PUT /api/applications/{id}` using the same JSON body as create.
   service checks for rules that compare two fields.
 - Tests: service tests mock the repository; controller tests use MockMvc
   and mock the service, so no database is needed to run them.
+- Search by company uses a Spring Data derived query
+  (`findByCompanyContainingIgnoreCase...`), so no SQL string is written by hand;
+  the service trims the search text and treats a blank search as no filter.
 
 ## Next steps
 
-- Pagination and search by company
+- Pagination for the list endpoint
 - Authentication with Spring Security
 - Flyway database migrations instead of `ddl-auto: update`
 

@@ -29,10 +29,18 @@ public class JobApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public List<JobApplicationResponse> findAll(ApplicationStatus status) {
-        List<JobApplication> result = status == null
-                ? repository.findAllByOrderByCreatedAtDesc()
-                : repository.findByStatusOrderByCreatedAtDesc(status);
+    public List<JobApplicationResponse> findAll(ApplicationStatus status, String company) {
+        String search = company == null ? "" : company.trim();
+        List<JobApplication> result;
+        if (status != null && !search.isEmpty()) {
+            result = repository.findByStatusAndCompanyContainingIgnoreCaseOrderByCreatedAtDesc(status, search);
+        } else if (status != null) {
+            result = repository.findByStatusOrderByCreatedAtDesc(status);
+        } else if (!search.isEmpty()) {
+            result = repository.findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc(search);
+        } else {
+            result = repository.findAllByOrderByCreatedAtDesc();
+        }
         return result.stream().map(JobApplicationResponse::from).toList();
     }
 

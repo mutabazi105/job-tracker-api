@@ -7,5 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface JobApplicationRepository extends JpaRepository<JobApplication, Long> {
     List<JobApplication> findByStatusOrderByCreatedAtDesc(ApplicationStatus status);
+    List<JobApplication> findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc(String company);
+    List<JobApplication> findByStatusAndCompanyContainingIgnoreCaseOrderByCreatedAtDesc(
+            ApplicationStatus status, String company);
     List<JobApplication> findAllByOrderByCreatedAtDesc();
 }

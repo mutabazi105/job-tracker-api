@@ -11,6 +11,7 @@ import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
 import de.bernard.jobtracker.repository.JobApplicationRepository;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,6 +51,17 @@ class JobApplicationServiceTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("deadline");
         verifyNoInteractions(repository);
+    }
+
+    @Test
+    void findAllSearchesByCompanyIgnoringCaseAndSpaces() {
+        var saved = new JobApplication("Example GmbH", "Java Developer", "Hannover",
+                ApplicationStatus.APPLIED, LocalDate.of(2026, 12, 21), null, null, null);
+        when(repository.findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc("example"))
+                .thenReturn(List.of(saved));
+        var result = service.findAll(null, "  example  ");
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).company()).isEqualTo("Example GmbH");
     }
 
     @Test
