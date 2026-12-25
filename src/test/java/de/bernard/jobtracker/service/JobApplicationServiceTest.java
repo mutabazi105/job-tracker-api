@@ -18,6 +18,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 @ExtendWith(MockitoExtension.class)
 class JobApplicationServiceTest {
@@ -57,11 +59,22 @@ class JobApplicationServiceTest {
     void findAllSearchesByCompanyIgnoringCaseAndSpaces() {
         var saved = new JobApplication("Example GmbH", "Java Developer", "Hannover",
                 ApplicationStatus.APPLIED, LocalDate.of(2026, 12, 21), null, null, null);
-        when(repository.findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc("example"))
-                .thenReturn(List.of(saved));
-        var result = service.findAll(null, "  example  ");
+        when(repository.findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc("example", PageRequest.of(0, 20)))
+                .thenReturn(new PageImpl<>(List.of(saved)));
+        var result = service.findAll(null, "  example  ", 0, 20);
         assertThat(result).hasSize(1);
         assertThat(result.get(0).company()).isEqualTo("Example GmbH");
+    }
+
+    @Test
+    void findAllRejectsInvalidPageSize() {
+        assertThatThrownBy(() -> service.findAll(null, null, 0, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("size");
+        assertThatThrownBy(() -> service.findAll(null, null, -1, 20))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("page");
+        verifyNoInteractions(repository);
     }
 
     @Test

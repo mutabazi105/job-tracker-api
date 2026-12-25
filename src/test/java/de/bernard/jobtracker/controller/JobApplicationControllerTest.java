@@ -63,7 +63,7 @@ class JobApplicationControllerTest {
 
     @Test
     void findAllReturnsList() throws Exception {
-        when(service.findAll(null, null)).thenReturn(List.of(sample()));
+        when(service.findAll(null, null, 0, 20)).thenReturn(List.of(sample()));
         mockMvc.perform(get("/api/applications"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].status").value("APPLIED"));
@@ -71,10 +71,20 @@ class JobApplicationControllerTest {
 
     @Test
     void findAllPassesCompanySearchToService() throws Exception {
-        when(service.findAll(ApplicationStatus.APPLIED, "example")).thenReturn(List.of(sample()));
+        when(service.findAll(ApplicationStatus.APPLIED, "example", 0, 20)).thenReturn(List.of(sample()));
         mockMvc.perform(get("/api/applications")
                         .param("status", "APPLIED")
                         .param("company", "example"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].company").value("Example GmbH"));
+    }
+
+    @Test
+    void findAllPassesPaginationToService() throws Exception {
+        when(service.findAll(null, null, 1, 5)).thenReturn(List.of(sample()));
+        mockMvc.perform(get("/api/applications")
+                        .param("page", "1")
+                        .param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].company").value("Example GmbH"));
     }

@@ -28,8 +28,10 @@ public class JobApplicationController {
 
     @GetMapping
     List<JobApplicationResponse> findAll(@RequestParam(required = false) ApplicationStatus status,
-                                         @RequestParam(required = false) String company) {
-        return service.findAll(status, company);
+                                         @RequestParam(required = false) String company,
+                                         @RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "20") int size) {
+        return service.findAll(status, company, page, size);
     }
 
     @GetMapping("/{id}")

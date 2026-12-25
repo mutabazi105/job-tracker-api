@@ -68,12 +68,15 @@ curl -X POST http://localhost:8080/api/applications \
 
 List applications, optionally filtered by status
 (`SAVED`, `APPLIED`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`)
-and/or searched by company name (case-insensitive, partial match):
+and/or searched by company name (case-insensitive, partial match).
+The list is paginated: `page` starts at 0 (default 0) and `size`
+defaults to 20, maximum 100:
 
 ```bash
 curl "http://localhost:8080/api/applications?status=APPLIED"
 curl "http://localhost:8080/api/applications?company=example"
 curl "http://localhost:8080/api/applications?status=APPLIED&company=example"
+curl "http://localhost:8080/api/applications?page=0&size=20"
 curl http://localhost:8080/api/applications/1
 curl -X DELETE http://localhost:8080/api/applications/1
 ```
@@ -92,10 +95,13 @@ Update with `PUT /api/applications/{id}` using the same JSON body as create.
 - Search by company uses a Spring Data derived query
   (`findByCompanyContainingIgnoreCase...`), so no SQL string is written by hand;
   the service trims the search text and treats a blank search as no filter.
+- Pagination: the repository methods take a `Pageable` and return a `Page`,
+  so the database returns only one page instead of every application.
+  The service validates `page`/`size` first, so a bad value is a clear
+  400 error instead of a database problem.
 
 ## Next steps
 
-- Pagination for the list endpoint
 - Authentication with Spring Security
 - Flyway database migrations instead of `ddl-auto: update`
 

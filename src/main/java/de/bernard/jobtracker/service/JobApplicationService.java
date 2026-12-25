@@ -7,6 +7,8 @@ import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
 import de.bernard.jobtracker.repository.JobApplicationRepository;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,19 +31,26 @@ public class JobApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public List<JobApplicationResponse> findAll(ApplicationStatus status, String company) {
-        String search = company == null ? "" : company.trim();
-        List<JobApplication> result;
-        if (status != null && !search.isEmpty()) {
-            result = repository.findByStatusAndCompanyContainingIgnoreCaseOrderByCreatedAtDesc(status, search);
-        } else if (status != null) {
-            result = repository.findByStatusOrderByCreatedAtDesc(status);
-        } else if (!search.isEmpty()) {
-            result = repository.findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc(search);
-        } else {
-            result = repository.findAllByOrderByCreatedAtDesc();
+    public List<JobApplicationResponse> findAll(ApplicationStatus status, String company, int page, int size) {
+        if (page < 0) {
+            throw new IllegalArgumentException("page must not be negative");
         }
-        return result.stream().map(JobApplicationResponse::from).toList();
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException("size must be between 1 and 100");
+        }
+        String search = company == null ? "" : company.trim();
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<JobApplication> result;
+        if (status != null && !search.isEmpty()) {
+            result = repository.findByStatusAndCompanyContainingIgnoreCaseOrderByCreatedAtDesc(status, search, pageable);
+        } else if (status != null) {
+            result = repository.findByStatusOrderByCreatedAtDesc(status, pageable);
+        } else if (!search.isEmpty()) {
+            result = repository.findByCompanyContainingIgnoreCaseOrderByCreatedAtDesc(search, pageable);
+        } else {
+            result = repository.findAllByOrderByCreatedAtDesc(pageable);
+        }
+        return result.getContent().stream().map(JobApplicationResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
