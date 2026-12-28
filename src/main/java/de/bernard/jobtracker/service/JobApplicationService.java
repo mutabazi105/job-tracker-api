@@ -7,7 +7,6 @@ import de.bernard.jobtracker.exception.ResourceNotFoundException;
 import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
 import de.bernard.jobtracker.repository.JobApplicationRepository;
-import de.bernard.jobtracker.model.ApplicationStatus;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
