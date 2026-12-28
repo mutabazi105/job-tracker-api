@@ -77,6 +77,7 @@ curl "http://localhost:8080/api/applications?status=APPLIED"
 curl "http://localhost:8080/api/applications?company=example"
 curl "http://localhost:8080/api/applications?status=APPLIED&company=example"
 curl "http://localhost:8080/api/applications?page=0&size=20"
+curl http://localhost:8080/api/applications/stats   # total + count per status
 curl http://localhost:8080/api/applications/1
 curl -X DELETE http://localhost:8080/api/applications/1
 ```
@@ -99,6 +100,9 @@ Update with `PUT /api/applications/{id}` using the same JSON body as create.
   so the database returns only one page instead of every application.
   The service validates `page`/`size` first, so a bad value is a clear
   400 error instead of a database problem.
+- Statistics: `GET /api/applications/stats` counts applications per status
+  with a Spring Data derived query (`countByStatus`). The service loops over
+  every status value, so statuses with no applications still appear with 0.
 
 ## Next steps
 

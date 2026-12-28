@@ -78,6 +78,17 @@ class JobApplicationServiceTest {
     }
 
     @Test
+    void statsCountsEveryStatusIncludingZero() {
+        when(repository.countByStatus(ApplicationStatus.APPLIED)).thenReturn(3L);
+        when(repository.countByStatus(ApplicationStatus.INTERVIEW)).thenReturn(1L);
+        var result = service.stats();
+        assertThat(result.total()).isEqualTo(4L);
+        assertThat(result.byStatus()).containsEntry(ApplicationStatus.APPLIED, 3L);
+        assertThat(result.byStatus()).containsEntry(ApplicationStatus.OFFER, 0L);
+        assertThat(result.byStatus()).hasSize(ApplicationStatus.values().length);
+    }
+
+    @Test
     void findByIdThrowsWhenMissing() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.findById(99L))

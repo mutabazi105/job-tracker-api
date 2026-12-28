@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import de.bernard.jobtracker.dto.ApplicationStatsResponse;
 import de.bernard.jobtracker.dto.JobApplicationResponse;
 import de.bernard.jobtracker.exception.GlobalExceptionHandler;
 import de.bernard.jobtracker.model.ApplicationStatus;
@@ -12,6 +13,7 @@ import de.bernard.jobtracker.service.JobApplicationService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -87,5 +89,15 @@ class JobApplicationControllerTest {
                         .param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].company").value("Example GmbH"));
+    }
+
+    @Test
+    void statsReturnsTotalAndCountsByStatus() throws Exception {
+        when(service.stats()).thenReturn(new ApplicationStatsResponse(4L,
+                Map.of(ApplicationStatus.APPLIED, 3L, ApplicationStatus.INTERVIEW, 1L)));
+        mockMvc.perform(get("/api/applications/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(4))
+                .andExpect(jsonPath("$.byStatus.APPLIED").value(3));
     }
 }

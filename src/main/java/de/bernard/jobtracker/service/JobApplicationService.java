@@ -1,12 +1,16 @@
 package de.bernard.jobtracker.service;
 
+import de.bernard.jobtracker.dto.ApplicationStatsResponse;
 import de.bernard.jobtracker.dto.JobApplicationRequest;
 import de.bernard.jobtracker.dto.JobApplicationResponse;
 import de.bernard.jobtracker.exception.ResourceNotFoundException;
 import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
 import de.bernard.jobtracker.repository.JobApplicationRepository;
+import de.bernard.jobtracker.model.ApplicationStatus;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -51,6 +55,18 @@ public class JobApplicationService {
             result = repository.findAllByOrderByCreatedAtDesc(pageable);
         }
         return result.getContent().stream().map(JobApplicationResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ApplicationStatsResponse stats() {
+        Map<ApplicationStatus, Long> byStatus = new EnumMap<>(ApplicationStatus.class);
+        long total = 0;
+        for (ApplicationStatus status : ApplicationStatus.values()) {
+            long count = repository.countByStatus(status);
+            byStatus.put(status, count);
+            total += count;
+        }
+        return new ApplicationStatsResponse(total, byStatus);
     }
 
     @Transactional(readOnly = true)

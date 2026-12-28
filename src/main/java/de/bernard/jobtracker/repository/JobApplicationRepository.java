@@ -12,4 +12,5 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     Page<JobApplication> findByStatusAndCompanyContainingIgnoreCaseOrderByCreatedAtDesc(
             ApplicationStatus status, String company, Pageable pageable);
     Page<JobApplication> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    long countByStatus(ApplicationStatus status);
 }

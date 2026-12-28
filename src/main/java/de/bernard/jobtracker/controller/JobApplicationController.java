@@ -1,5 +1,6 @@
 package de.bernard.jobtracker.controller;
 
+import de.bernard.jobtracker.dto.ApplicationStatsResponse;
 import de.bernard.jobtracker.dto.JobApplicationRequest;
 import de.bernard.jobtracker.dto.JobApplicationResponse;
 import de.bernard.jobtracker.model.ApplicationStatus;
@@ -32,6 +33,11 @@ public class JobApplicationController {
                                          @RequestParam(defaultValue = "0") int page,
                                          @RequestParam(defaultValue = "20") int size) {
         return service.findAll(status, company, page, size);
+    }
+
+    @GetMapping("/stats")
+    ApplicationStatsResponse stats() {
+        return service.stats();
     }
 
     @GetMapping("/{id}")
