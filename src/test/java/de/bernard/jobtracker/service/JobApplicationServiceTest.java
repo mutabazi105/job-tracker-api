@@ -79,6 +79,7 @@ class JobApplicationServiceTest {
 
     @Test
     void statsCountsEveryStatusIncludingZero() {
+        lenient().when(repository.countByStatus(any())).thenReturn(0L);
         when(repository.countByStatus(ApplicationStatus.APPLIED)).thenReturn(3L);
         when(repository.countByStatus(ApplicationStatus.INTERVIEW)).thenReturn(1L);
         var result = service.stats();
