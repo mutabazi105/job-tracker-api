@@ -92,6 +92,14 @@ class JobApplicationControllerTest {
     }
 
     @Test
+    void upcomingDeadlinesReturnsList() throws Exception {
+        when(service.upcomingDeadlines(7)).thenReturn(List.of(sample()));
+        mockMvc.perform(get("/api/applications/upcoming-deadlines").param("days", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].company").value("Example GmbH"));
+    }
+
+    @Test
     void statsReturnsTotalAndCountsByStatus() throws Exception {
         when(service.stats()).thenReturn(new ApplicationStatsResponse(4L,
                 Map.of(ApplicationStatus.APPLIED, 3L, ApplicationStatus.INTERVIEW, 1L)));

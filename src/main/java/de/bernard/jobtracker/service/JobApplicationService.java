@@ -7,6 +7,7 @@ import de.bernard.jobtracker.exception.ResourceNotFoundException;
 import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
 import de.bernard.jobtracker.repository.JobApplicationRepository;
+import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,18 @@ public class JobApplicationService {
             total += count;
         }
         return new ApplicationStatsResponse(total, byStatus);
+    }
+
+    @Transactional(readOnly = true)
+    public List<JobApplicationResponse> upcomingDeadlines(int days) {
+        if (days < 0 || days > 90) {
+            throw new IllegalArgumentException("days must be between 0 and 90");
+        }
+        LocalDate today = LocalDate.now();
+        return repository.findByDeadlineBetweenAndStatusNotInOrderByDeadlineAsc(
+                        today, today.plusDays(days),
+                        List.of(ApplicationStatus.REJECTED, ApplicationStatus.WITHDRAWN))
+                .stream().map(JobApplicationResponse::from).toList();
     }
 
     @Transactional(readOnly = true)

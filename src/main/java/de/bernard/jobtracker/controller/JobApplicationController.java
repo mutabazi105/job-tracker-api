@@ -40,6 +40,11 @@ public class JobApplicationController {
         return service.stats();
     }
 
+    @GetMapping("/upcoming-deadlines")
+    List<JobApplicationResponse> upcomingDeadlines(@RequestParam(defaultValue = "14") int days) {
+        return service.upcomingDeadlines(days);
+    }
+
     @GetMapping("/{id}")
     JobApplicationResponse findById(@PathVariable Long id) {
         return service.findById(id);

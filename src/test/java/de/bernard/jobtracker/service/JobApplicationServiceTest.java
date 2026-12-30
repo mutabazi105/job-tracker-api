@@ -90,6 +90,35 @@ class JobApplicationServiceTest {
     }
 
     @Test
+    void upcomingDeadlinesReturnsSoonestFirstAndExcludesClosed() {
+        var saved = new JobApplication("Example GmbH", "Java Developer", "Hannover",
+                ApplicationStatus.APPLIED, LocalDate.of(2026, 12, 21),
+                LocalDate.now().plusDays(3), null, null);
+        when(repository.findByDeadlineBetweenAndStatusNotInOrderByDeadlineAsc(
+                any(), any(), eq(List.of(ApplicationStatus.REJECTED, ApplicationStatus.WITHDRAWN))))
+                .thenReturn(List.of(saved));
+        var result = service.upcomingDeadlines(14);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).company()).isEqualTo("Example GmbH");
+        var from = org.mockito.ArgumentCaptor.forClass(LocalDate.class);
+        var to = org.mockito.ArgumentCaptor.forClass(LocalDate.class);
+        verify(repository).findByDeadlineBetweenAndStatusNotInOrderByDeadlineAsc(
+                from.capture(), to.capture(), any());
+        assertThat(to.getValue()).isEqualTo(from.getValue().plusDays(14));
+    }
+
+    @Test
+    void upcomingDeadlinesRejectsInvalidDays() {
+        assertThatThrownBy(() -> service.upcomingDeadlines(-1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("days");
+        assertThatThrownBy(() -> service.upcomingDeadlines(91))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("days");
+        verifyNoInteractions(repository);
+    }
+
+    @Test
     void findByIdThrowsWhenMissing() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.findById(99L))

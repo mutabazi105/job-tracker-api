@@ -78,6 +78,7 @@ curl "http://localhost:8080/api/applications?company=example"
 curl "http://localhost:8080/api/applications?status=APPLIED&company=example"
 curl "http://localhost:8080/api/applications?page=0&size=20"
 curl http://localhost:8080/api/applications/stats   # total + count per status
+curl "http://localhost:8080/api/applications/upcoming-deadlines?days=14"
 curl http://localhost:8080/api/applications/1
 curl -X DELETE http://localhost:8080/api/applications/1
 ```
@@ -103,6 +104,12 @@ Update with `PUT /api/applications/{id}` using the same JSON body as create.
 - Statistics: `GET /api/applications/stats` counts applications per status
   with a Spring Data derived query (`countByStatus`). The service loops over
   every status value, so statuses with no applications still appear with 0.
+- Upcoming deadlines: `GET /api/applications/upcoming-deadlines?days=14`
+  (default 14, maximum 90) lists applications whose deadline is today or
+  within the next `days` days, soonest first. Rejected and withdrawn
+  applications are excluded, because their deadlines no longer need action.
+  It uses one derived query (`findByDeadlineBetweenAndStatusNotIn...`),
+  so the database does the filtering and sorting.
 
 ## Next steps
 
