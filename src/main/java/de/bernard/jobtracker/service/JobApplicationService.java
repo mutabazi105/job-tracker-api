@@ -3,6 +3,7 @@ package de.bernard.jobtracker.service;
 import de.bernard.jobtracker.dto.ApplicationStatsResponse;
 import de.bernard.jobtracker.dto.JobApplicationRequest;
 import de.bernard.jobtracker.dto.JobApplicationResponse;
+import de.bernard.jobtracker.dto.UpdateStatusRequest;
 import de.bernard.jobtracker.exception.ResourceNotFoundException;
 import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
@@ -91,6 +92,12 @@ public class JobApplicationService {
         JobApplication existing = getOrThrow(id);
         existing.update(r.company().trim(), r.title().trim(), r.location(), r.status(),
                 r.appliedDate(), r.deadline(), r.notes(), r.contact());
+        return JobApplicationResponse.from(existing);
+    }
+
+    public JobApplicationResponse updateStatus(Long id, UpdateStatusRequest r) {
+        JobApplication existing = getOrThrow(id);
+        existing.changeStatus(r.status());
         return JobApplicationResponse.from(existing);
     }
 

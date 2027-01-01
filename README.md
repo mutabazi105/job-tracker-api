@@ -85,6 +85,14 @@ curl -X DELETE http://localhost:8080/api/applications/1
 
 Update with `PUT /api/applications/{id}` using the same JSON body as create.
 
+Change only the status (for example after an interview invitation):
+
+```bash
+curl -X PATCH http://localhost:8080/api/applications/1/status \
+  -H "Content-Type: application/json" \
+  -d '{"status": "INTERVIEW"}'
+```
+
 ## Learning notes
 
 - Why DTO records? The API contract stays stable even if the database entity changes.
@@ -110,6 +118,11 @@ Update with `PUT /api/applications/{id}` using the same JSON body as create.
   applications are excluded, because their deadlines no longer need action.
   It uses one derived query (`findByDeadlineBetweenAndStatusNotIn...`),
   so the database does the filtering and sorting.
+
+- Status update: `PATCH /api/applications/{id}/status` changes only the
+  status, so the client does not have to send the whole application again
+  like with `PUT`. A missing status is a 400 validation error, and an
+  unknown id is a 404, the same error format as the other endpoints.
 
 ## Next steps
 

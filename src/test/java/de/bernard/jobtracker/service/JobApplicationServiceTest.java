@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import de.bernard.jobtracker.dto.JobApplicationRequest;
+import de.bernard.jobtracker.dto.UpdateStatusRequest;
 import de.bernard.jobtracker.exception.ResourceNotFoundException;
 import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.model.JobApplication;
@@ -116,6 +117,25 @@ class JobApplicationServiceTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("days");
         verifyNoInteractions(repository);
+    }
+
+    @Test
+    void updateStatusChangesOnlyTheStatus() {
+        var saved = new JobApplication("Example GmbH", "Java Developer", "Hannover",
+                ApplicationStatus.APPLIED, LocalDate.of(2026, 12, 21), null, null, null);
+        when(repository.findById(1L)).thenReturn(Optional.of(saved));
+        var result = service.updateStatus(1L, new UpdateStatusRequest(ApplicationStatus.INTERVIEW));
+        assertThat(result.status()).isEqualTo(ApplicationStatus.INTERVIEW);
+        assertThat(result.company()).isEqualTo("Example GmbH");
+        assertThat(result.title()).isEqualTo("Java Developer");
+    }
+
+    @Test
+    void updateStatusThrowsWhenMissing() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.updateStatus(99L,
+                new UpdateStatusRequest(ApplicationStatus.INTERVIEW)))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test

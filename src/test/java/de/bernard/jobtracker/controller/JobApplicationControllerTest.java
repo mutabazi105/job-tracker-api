@@ -100,6 +100,28 @@ class JobApplicationControllerTest {
     }
 
     @Test
+    void updateStatusReturnsUpdatedApplication() throws Exception {
+        var updated = new JobApplicationResponse(1L, "Example GmbH", "Java Developer", "Hannover",
+                ApplicationStatus.INTERVIEW, LocalDate.of(2026, 12, 21), null,
+                null, null, Instant.now(), Instant.now());
+        when(service.updateStatus(any(), any())).thenReturn(updated);
+        mockMvc.perform(patch("/api/applications/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"INTERVIEW\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("INTERVIEW"));
+    }
+
+    @Test
+    void updateStatusWithMissingStatusReturns400() throws Exception {
+        mockMvc.perform(patch("/api/applications/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.status").exists());
+    }
+
+    @Test
     void statsReturnsTotalAndCountsByStatus() throws Exception {
         when(service.stats()).thenReturn(new ApplicationStatsResponse(4L,
                 Map.of(ApplicationStatus.APPLIED, 3L, ApplicationStatus.INTERVIEW, 1L)));

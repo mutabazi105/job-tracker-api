@@ -76,6 +76,10 @@ public class JobApplication {
         this.contact = contact;
     }
 
+    public void changeStatus(ApplicationStatus status) {
+        this.status = status;
+    }
+
     public Long getId() { return id; }
     public String getCompany() { return company; }
     public String getTitle() { return title; }

@@ -3,6 +3,7 @@ package de.bernard.jobtracker.controller;
 import de.bernard.jobtracker.dto.ApplicationStatsResponse;
 import de.bernard.jobtracker.dto.JobApplicationRequest;
 import de.bernard.jobtracker.dto.JobApplicationResponse;
+import de.bernard.jobtracker.dto.UpdateStatusRequest;
 import de.bernard.jobtracker.model.ApplicationStatus;
 import de.bernard.jobtracker.service.JobApplicationService;
 import jakarta.validation.Valid;
@@ -53,6 +54,11 @@ public class JobApplicationController {
     @PutMapping("/{id}")
     JobApplicationResponse update(@PathVariable Long id, @Valid @RequestBody JobApplicationRequest request) {
         return service.update(id, request);
+    }
+
+    @PatchMapping("/{id}/status")
+    JobApplicationResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateStatusRequest request) {
+        return service.updateStatus(id, request);
     }
 
     @DeleteMapping("/{id}")
